@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% set active = "tasks" %}
+{% block title %}Tasks &amp; Assignments{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Tasks &amp; Assignments</h1>
+    <p class="muted">{{ tasks|length }} item{{ 's' if tasks|length != 1 }} in this view</p>
+  </div>
+</div>
+
+<div class="panel add-panel">
+  <form method="post" action="{{ url_for('tasks.new_task') }}" class="task-form">
+    <input class="form-control" name="title" required maxlength="250" placeholder="What needs doing?" aria-label="Task title">
+    <select class="form-select" name="kind" aria-label="Type">
+      <option value="task">Task</option>
+      <option value="assignment">Assignment</option>
+    </select>
+    <select class="form-select" name="subject_id" aria-label="Subject">
+      <option value="">No subject</option>
+      {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+    </select>
+    <select class="form-select" name="priority" aria-label="Priority">
+      <option value="low">Low</option>
+      <option value="medium" selected>Medium</option>
+      <option value="high">High</option>
+    </select>
+    <input class="form-control" type="date" name="due_date" aria-label="Due date">
+    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus"></i> Add</button>
+  </form>
+</div>
+
+<div class="filter-bar">
+  <div class="seg">
+    <a class="{{ 'on' if show == 'pending' }}" href="{{ url_for('tasks.list_tasks', show='pending', kind=kind) }}">Pending</a>
+    <a class="{{ 'on' if show == 'done' }}" href="{{ url_for('tasks.list_tasks', show='done', kind=kind) }}">Done</a>
+  </div>
+  <div class="seg">
+    <a class="{{ 'on' if kind == 'all' }}" href="{{ url_for('tasks.list_tasks', show=show, kind='all') }}">All</a>
+    <a class="{{ 'on' if kind == 'task' }}" href="{{ url_for('tasks.list_tasks', show=show, kind='task') }}">Tasks</a>
+    <a class="{{ 'on' if kind == 'assignment' }}" href="{{ url_for('tasks.list_tasks', show=show, kind='assignment') }}">Assignments</a>
+  </div>
+</div>
+
+{% if tasks %}
+<div class="panel">
+  {% for t in tasks %}
+  <div class="task-row big {{ 'done' if t.status == 'done' }} {{ 'overdue' if t.is_overdue }}">
+    <form method="post" action="{{ url_for('tasks.toggle_task', task_id=t.id) }}">
+      <button class="check" aria-label="{{ 'Mark pending' if t.status == 'done' else 'Mark done' }}">
+        <i class="fa-{{ 'solid fa-circle-check' if t.status == 'done' else 'regular fa-circle' }}"></i>
+      </button>
+    </form>
+    <div class="task-body">
+      <span class="task-title">{{ t.title }}</span>
+      <div class="task-meta">
+        {% if t.kind == 'assignment' %}<span class="chip chip-assign"><i class="fa-solid fa-file-pen"></i> Assignment</span>{% endif %}
+        {% if t.subject %}<span class="chip" ><span class="dot" style="background:{{ t.subject.color }}"></span>{{ t.subject.name }}</span>{% endif %}
+        <span class="chip prio-{{ t.priority }}">{{ t.priority|capitalize }} priority</span>
+        {% if t.due_date %}<span class="chip"><i class="fa-regular fa-calendar"></i> {{ t.due_date }}{% if t.is_overdue %} · overdue{% endif %}</span>{% endif %}
+      </div>
+    </div>
+    <form method="post" action="{{ url_for('tasks.delete_task', task_id=t.id) }}" data-confirm="Delete this task?">
+      <button class="btn-icon danger" aria-label="Delete task"><i class="fa-solid fa-trash"></i></button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="fa-solid fa-list-check"></i>
+  <h2>Nothing here</h2>
+  <p>{% if show == 'pending' %}All caught up! Add a task above.{% else %}No completed items yet — go finish something.{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

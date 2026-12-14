@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% set active = "progress" %}
+{% block title %}Progress{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Progress</h1>
+    <p class="muted">Your study time and completion at a glance.</p>
+  </div>
+</div>
+
+<section class="kpi-grid">
+  <div class="kpi"><i class="fa-solid fa-clock"></i><div><strong>{{ (stats.total_minutes / 60)|round(1) }}h</strong><span>Total studied</span></div></div>
+  <div class="kpi"><i class="fa-solid fa-calendar-week"></i><div><strong>{{ (stats.week_minutes / 60)|round(1) }}h</strong><span>This week</span></div></div>
+  <div class="kpi"><i class="fa-solid fa-stopwatch"></i><div><strong>{{ stats.sessions }}</strong><span>Sessions logged</span></div></div>
+  <div class="kpi"><i class="fa-solid fa-bullseye"></i><div><strong>{{ stats.completion }}%</strong><span>Tasks completed</span></div></div>
+</section>
+
+<div class="dash-grid">
+  <section class="panel">
+    <h2><i class="fa-solid fa-chart-column"></i> Last 7 days</h2>
+    <div class="bar-chart" role="img" aria-label="Minutes studied per day for the last 7 days">
+      {% for d in days %}
+      {% set mins = per_day[d.isoformat()] %}
+      {% set h = (mins / 60 * 60) if mins else 4 %}
+      <div class="bar-col">
+        <div class="bar" style="height: {{ [h, 160]|min if mins else 4 }}px" title="{{ mins }} min"></div>
+        <span class="bar-label">{{ d.strftime('%a') }}</span>
+        <span class="bar-val">{{ mins }}m</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><i class="fa-solid fa-layer-group"></i> Time per subject</h2>
+    {% if per_subject and max_subject %}
+      {% for p in per_subject %}
+      <div class="hbar-row">
+        <span class="hbar-name">{{ p.name }}</span>
+        <div class="hbar"><span style="width: {{ (p.minutes / max_subject * 100)|round }}%; background:{{ p.color }}"></span></div>
+        <span class="hbar-val">{{ (p.minutes / 60)|round(1) }}h</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="empty">Log a study session to see subject breakdown.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel mt-4">
+  <h2><i class="fa-solid fa-plus"></i> Log a study session</h2>
+  <form method="post" action="{{ url_for('progress.log_session') }}" class="task-form">
+    <select class="form-select" name="subject_id" aria-label="Subject" required>
+      {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+      {% if not subjects %}<option value="">Add a subject first</option>{% endif %}
+    </select>
+    <input class="form-control" type="date" name="session_date" value="{{ today }}" aria-label="Date">
+    <input class="form-control" type="number" name="minutes" min="1" max="1440" required placeholder="Minutes" aria-label="Minutes">
+    <input class="form-control" name="note" maxlength="250" placeholder="What did you study? (optional)">
+    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-stopwatch"></i> Log</button>
+  </form>
+
+  {% if recent %}
+  <div class="mt-3">
+    {% for s in recent %}
+    <div class="task-row">
+      <i class="fa-solid fa-stopwatch"></i>
+      <span>{{ s.subject.name if s.subject else 'General' }} — {{ s.minutes }} min{% if s.note %} · {{ s.note }}{% endif %}</span>
+      <small>{{ s.session_date }}</small>
+      <form method="post" action="{{ url_for('progress.delete_session', session_id=s.id) }}" data-confirm="Remove this session?">
+        <button class="btn-icon danger" aria-label="Delete session"><i class="fa-solid fa-trash"></i></button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty mt-3">No sessions logged yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

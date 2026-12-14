@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% set active = "notes" %}
+{% block title %}Notes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Notes</h1>
+    <p class="muted">{{ notes|length }} note{{ 's' if notes|length != 1 }}</p>
+  </div>
+  <a href="{{ url_for('notes.new_note') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New note</a>
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('notes.list_notes') }}">
+  <div class="search-box">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search titles, content, tags…" aria-label="Search notes">
+  </div>
+  <select name="subject" class="form-select" aria-label="Filter by subject">
+    <option value="">All subjects</option>
+    {% for s in subjects %}
+    <option value="{{ s.id }}" {{ 'selected' if subject_id == s.id }}>{{ s.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-outline" type="submit">Filter</button>
+  {% if q or subject_id or tag %}
+  <a class="btn btn-ghost" href="{{ url_for('notes.list_notes') }}">Clear</a>
+  {% endif %}
+</form>
+
+{% if notes %}
+<div class="note-grid">
+  {% for n in notes %}
+  <article class="note-card">
+    <header>
+      <span class="dot" {% if n.subject %}style="background:{{ n.subject.color }}"{% endif %}></span>
+      <span class="note-subj">{{ n.subject.name if n.subject else 'Unsorted' }}</span>
+      {% if n.pinned %}<i class="fa-solid fa-thumbtack pinned"></i>{% endif %}
+    </header>
+    <h3><a href="{{ url_for('notes.edit_note', note_id=n.id) }}">{{ n.title }}</a></h3>
+    <p>{{ n.content[:140] }}{% if n.content|length > 140 %}…{% endif %}</p>
+    {% if n.tag_list %}
+    <div class="tags">{% for t in n.tag_list %}<a class="tag" href="{{ url_for('notes.list_notes', tag=t) }}">#{{ t }}</a>{% endfor %}</div>
+    {% endif %}
+    <footer>
+      <small>{{ n.updated_at.strftime('%d %b %Y') }}</small>
+      <div class="note-actions">
+        <form method="post" action="{{ url_for('notes.toggle_pin', note_id=n.id) }}">
+          <button class="btn-icon" title="{{ 'Unpin' if n.pinned else 'Pin' }}" aria-label="{{ 'Unpin note' if n.pinned else 'Pin note' }}"><i class="fa-solid fa-thumbtack"></i></button>
+        </form>
+        <form method="post" action="{{ url_for('notes.delete_note', note_id=n.id) }}" data-confirm="Delete this note?">
+          <button class="btn-icon danger" title="Delete" aria-label="Delete note"><i class="fa-solid fa-trash"></i></button>
+        </form>
+      </div>
+    </footer>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="fa-solid fa-book-open"></i>
+  <h2>No notes found</h2>
+  <p>{% if q or subject_id or tag %}Try different filters.{% else %}Create your first note to get started.{% endif %}</p>
+  <a href="{{ url_for('notes.new_note') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New note</a>
+</div>
+{% endif %}
+{% endblock %}

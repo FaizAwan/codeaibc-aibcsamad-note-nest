@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoteNest · Student Notes Organizer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="landing">
+  <header class="landing-nav">
+    <span class="brand"><i class="fa-solid fa-feather"></i> NoteNest</span>
+    <div>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-ghost">Log in</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get started free</a>
+    </div>
+  </header>
+
+  <section class="hero container">
+    <div class="hero-copy">
+      <span class="eyebrow"><i class="fa-solid fa-graduation-cap"></i> Built for students</span>
+      <h1>Your entire study life, <em>neatly nested</em>.</h1>
+      <p class="lead">Notes, subjects, assignments, tasks and study time — organised in one calm, fast workspace so you spend less time searching and more time learning.</p>
+      <div class="hero-cta">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg"><i class="fa-solid fa-feather"></i> Create your workspace</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-lg">Try the demo account</a>
+      </div>
+      <p class="demo-hint">Demo login: <code>demo@notenest.app</code> / <code>demo1234</code></p>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="hc-row hc-head"><i class="fa-solid fa-book"></i> Biology · Chapter 4</div>
+      <div class="hc-row">Cell respiration — glycolysis, Krebs cycle…</div>
+      <div class="hc-row hc-task"><i class="fa-regular fa-square-check"></i> Lab report due Friday</div>
+      <div class="hc-row hc-bar"><span style="width:72%"></span></div>
+      <div class="hc-row hc-meta">6h 20m studied this week</div>
+    </div>
+  </section>
+
+  <section class="features container">
+    <article class="feature"><i class="fa-solid fa-book"></i><h3>Smart notes</h3><p>Write, tag, pin and search notes per subject. Full-text search finds any word instantly.</p></article>
+    <article class="feature"><i class="fa-solid fa-layer-group"></i><h3>Subjects</h3><p>Colour-code every course and see its notes, tasks and study time at a glance.</p></article>
+    <article class="feature"><i class="fa-solid fa-list-check"></i><h3>Assignments &amp; tasks</h3><p>Due dates, priorities and one-tap completion so nothing slips through.</p></article>
+    <article class="feature"><i class="fa-solid fa-chart-line"></i><h3>Progress</h3><p>Log study sessions and watch your weekly hours and completion rate grow.</p></article>
+  </section>
+
+  <footer class="landing-foot">NoteNest — a student productivity project. Built with Flask.</footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

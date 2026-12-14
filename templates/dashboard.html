@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set active = "dashboard" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Hi, {{ user.name.split()[0] }} <i class="fa-solid fa-hand-sparkles accent"></i></h1>
+    <p class="muted">Here's your study overview for today.</p>
+  </div>
+  <a href="{{ url_for('notes.new_note') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New note</a>
+</div>
+
+<section class="kpi-grid">
+  <div class="kpi"><i class="fa-solid fa-book"></i><div><strong>{{ stats.notes }}</strong><span>Notes</span></div></div>
+  <div class="kpi"><i class="fa-solid fa-layer-group"></i><div><strong>{{ stats.subjects }}</strong><span>Subjects</span></div></div>
+  <div class="kpi"><i class="fa-solid fa-hourglass-half"></i><div><strong>{{ stats.pending }}</strong><span>Pending tasks</span></div></div>
+  <div class="kpi"><i class="fa-solid fa-clock"></i><div><strong>{{ (stats.minutes_week / 60)|round(1) }}h</strong><span>Studied this week</span></div></div>
+</section>
+
+<div class="dash-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <h2><i class="fa-solid fa-calendar-day"></i> Upcoming (next 7 days)</h2>
+      <a class="link" href="{{ url_for('tasks.list_tasks') }}">All tasks</a>
+    </div>
+    {% if overdue %}
+      {% for t in overdue %}
+      <div class="task-row overdue">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>{{ t.title }}</span><small>Overdue · {{ t.due_date }}</small>
+      </div>
+      {% endfor %}
+    {% endif %}
+    {% if upcoming %}
+      {% for t in upcoming %}
+      <div class="task-row">
+        <i class="fa-regular fa-calendar"></i>
+        <span>{{ t.title }}</span><small>{{ t.due_date }}</small>
+      </div>
+      {% endfor %}
+    {% elif not overdue %}
+      <p class="empty"><i class="fa-regular fa-face-smile"></i> Nothing due this week. Enjoy the calm!</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2><i class="fa-solid fa-thumbtack"></i> Pinned &amp; recent notes</h2>
+      <a class="link" href="{{ url_for('notes.list_notes') }}">All notes</a>
+    </div>
+    {% set shown = pinned if pinned else recent_notes %}
+    {% if shown %}
+      {% for n in shown %}
+      <a class="note-row" href="{{ url_for('notes.edit_note', note_id=n.id) }}">
+        <span class="dot" {% if n.subject %}style="background:{{ n.subject.color }}"{% endif %}></span>
+        <span class="note-title">{{ n.title }}</span>
+        <small>{{ n.updated_at.strftime('%d %b') }}</small>
+      </a>
+      {% endfor %}
+    {% else %}
+      <p class="empty">No notes yet. <a href="{{ url_for('notes.new_note') }}">Write your first one</a>.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

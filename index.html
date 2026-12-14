@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoteNest · Student Notes Organizer (Demo)</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<style>
+:root{--primary:#4f46e5;--accent:#0d9488;--bg:#f6f7fb;--surface:#fff;--text:#1e2235;--muted:#6b7280;--border:#e5e7ef;--danger:#dc2626;--radius:14px;--shadow:0 1px 2px rgba(20,24,46,.05),0 8px 24px rgba(20,24,46,.06)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.55}
+h1{font-size:clamp(1.4rem,2.5vw,1.9rem);margin:0 0 .25rem}
+h2{font-size:1.05rem;margin:0}
+a{color:var(--primary);text-decoration:none}
+button{font:inherit}
+.btn{border-radius:9px;font-weight:600;padding:.55rem 1.1rem;border:1.5px solid transparent;cursor:pointer;transition:.18s}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:#4338ca}
+.btn-ghost{background:none;color:var(--muted)}.btn-ghost:hover{background:rgba(0,0,0,.06)}
+.btn-icon{background:none;border:none;padding:.45rem;border-radius:9px;color:var(--muted);cursor:pointer;min-height:40px;min-width:40px}
+.btn-icon:hover{background:rgba(0,0,0,.06)}.btn-icon.danger{color:var(--danger)}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40}
+.brand{font-weight:800;font-size:1.15rem;color:var(--primary);display:inline-flex;gap:.5rem;align-items:center}
+.shell{display:flex;min-height:calc(100vh - 57px)}
+.sidebar{width:230px;background:var(--surface);border-right:1px solid var(--border);padding:1.25rem 1rem;display:flex;flex-direction:column;gap:1.25rem;position:sticky;top:57px;height:calc(100vh - 57px)}
+.side-nav{display:flex;flex-direction:column;gap:.25rem;flex:1}
+.side-nav a{display:flex;gap:.75rem;align-items:center;padding:.65rem .8rem;border-radius:9px;color:var(--muted);font-weight:600}
+.side-nav a:hover{background:var(--bg);color:var(--text)}
+.side-nav a.active{background:rgba(79,70,229,.1);color:var(--primary)}
+.side-nav a span{display:none}
+.side-nav a.on span{display:inline}
+.side-foot{border-top:1px solid var(--border);padding-top:.9rem;color:var(--muted);font-size:.85rem}
+.backdrop{display:none}
+main{flex:1;padding:1.5rem clamp(1rem,3vw,2.25rem);max-width:1100px}
+.page-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.muted{color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.25rem;margin-bottom:1.25rem}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.4rem}
+@media(min-width:768px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem;display:flex;gap:.85rem;align-items:center}
+.kpi i{font-size:1.2rem;color:var(--primary);background:rgba(79,70,229,.1);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.kpi strong{display:block;font-size:1.3rem}.kpi span{color:var(--muted);font-size:.8rem}
+.grid2{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+.row-item{display:flex;align-items:center;gap:.8rem;padding:.7rem .25rem;border-bottom:1px solid var(--border)}
+.row-item:last-child{border-bottom:none}
+.row-item span{flex:1;font-weight:550}
+.row-item small{color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);display:inline-block;flex:none}
+.note-grid{display:grid;gap:1rem;grid-template-columns:1fr}
+@media(min-width:640px){.note-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.note-grid{grid-template-columns:repeat(3,1fr)}}
+.note-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem;display:flex;flex-direction:column;gap:.5rem}
+.note-card header{display:flex;gap:.5rem;align-items:center;font-size:.8rem;color:var(--muted);font-weight:600}
+.note-card h3{margin:0;font-size:1rem}.note-card p{color:var(--muted);font-size:.9rem;margin:0;flex:1}
+.note-card footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:.55rem}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.tag{font-size:.72rem;background:rgba(79,70,229,.08);color:var(--primary);padding:.14rem .5rem;border-radius:999px;font-weight:600}
+form.inline{display:inline}
+.add-form{display:flex;flex-wrap:wrap;gap:.6rem}
+.add-form input,.add-form select{flex:1 1 140px;padding:.55rem .7rem;border:1.5px solid var(--border);border-radius:9px}
+.add-form input[type=text]:first-child{flex:2 1 200px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.25rem;gap:.15rem;margin-bottom:1rem;flex-wrap:wrap}
+.seg button{border:none;background:none;padding:.35rem .9rem;border-radius:999px;color:var(--muted);font-weight:600;font-size:.85rem;cursor:pointer}
+.seg button.on{background:var(--primary);color:#fff}
+.empty{text-align:center;padding:2.5rem 1rem;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);color:var(--muted)}
+.empty i{font-size:2rem;color:var(--primary);opacity:.6;display:block;margin-bottom:.6rem}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:.6rem 1.2rem;border-radius:999px;font-size:.9rem;opacity:0;pointer-events:none;transition:.3s;z-index:99}
+.toast.show{opacity:1}
+@media(max-width:900px){
+ .sidebar{position:fixed;left:0;top:0;height:100vh;z-index:60;transform:translateX(-105%);transition:.25s}
+ .sidebar.open{transform:none}
+ .backdrop.show{display:block;position:fixed;inset:0;background:rgba(15,18,34,.45);z-index:50}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="topbar">
+  <div style="display:flex;gap:.4rem;align-items:center">
+    <button class="btn-icon" id="menuBtn" aria-label="Open menu" style="display:none"><i class="fa-solid fa-bars"></i></button>
+    <span class="brand"><i class="fa-solid fa-feather"></i> NoteNest</span>
+  </div>
+  <span class="muted" style="font-size:.8rem">Static demo · data saved in this browser only</span>
+</nav>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <nav class="side-nav" id="sideNav">
+      <a data-view="dashboard" class="on"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+      <a data-view="notes"><i class="fa-solid fa-book"></i><span>Notes</span></a>
+      <a data-view="tasks"><i class="fa-solid fa-list-check"></i><span>Tasks</span></a>
+      <a data-view="subjects"><i class="fa-solid fa-layer-group"></i><span>Subjects</span></a>
+    </nav>
+    <div class="side-foot"><i class="fa-solid fa-circle-info"></i> Demo mode — localStorage</div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- tiny store on localStorage ----
+var KEY = "notenest_demo_v1";
+var state = load();
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY)) || seed(); }
+  catch(e){ return seed(); }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function seed(){
+  var s = {
+    subjects:[{id:1,name:"Biology",color:"#0d9488"},{id:2,name:"Mathematics",color:"#4f46e5"},{id:3,name:"History",color:"#f59e0b"}],
+    notes:[
+      {id:1,subjectId:1,title:"Cell respiration",content:"Glycolysis happens in the cytoplasm; Krebs cycle in the mitochondrial matrix.",tags:["exam","chapter-4"],pinned:true},
+      {id:2,subjectId:2,title:"Quadratic formula",content:"x = (-b ± sqrt(b^2 - 4ac)) / 2a. Discriminant > 0 means two real roots.",tags:["algebra"],pinned:false}
+    ],
+    tasks:[
+      {id:1,subjectId:1,title:"Lab report: enzymes",kind:"assignment",priority:"high",status:"pending",due:plusDays(3)},
+      {id:2,subjectId:2,title:"Practice set 7.2",kind:"task",priority:"medium",status:"pending",due:plusDays(1)},
+      {id:3,subjectId:3,title:"Read chapter 2",kind:"task",priority:"low",status:"done",due:null}
+    ]
+  };
+  localStorage.setItem(KEY, JSON.stringify(s));
+  return s;
+}
+function plusDays(n){ var d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function nextId(arr){ return arr.reduce(function(m,x){return Math.max(m,x.id)},0)+1; }
+function subj(id){ return state.subjects.find(function(s){return s.id===id}); }
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){t.classList.remove("show")},2200); }
+
+var view = "dashboard";
+var main = document.getElementById("main");
+
+document.querySelectorAll("#sideNav a").forEach(function(a){
+  a.addEventListener("click", function(){ setView(a.dataset.view); });
+});
+function setView(v){
+  view = v;
+  document.querySelectorAll("#sideNav a").forEach(function(a){ a.classList.toggle("on", a.dataset.view===v); });
+  render();
+}
+// mobile drawer
+var menuBtn=document.getElementById("menuBtn"), sidebar=document.getElementById("sidebar"), backdrop=document.getElementById("backdrop");
+function checkMobile(){ menuBtn.style.display = window.innerWidth<=900 ? "inline-block":"none"; }
+menuBtn.addEventListener("click",function(){sidebar.classList.add("open");backdrop.classList.add("show");});
+backdrop.addEventListener("click",function(){sidebar.classList.remove("open");backdrop.classList.remove("show");});
+window.addEventListener("resize",checkMobile); checkMobile();
+
+function esc(s){ var d=document.createElement("div"); d.textContent=s==null?"":String(s); return d.innerHTML; }
+
+function render(){
+  if(view==="dashboard") renderDash();
+  else if(view==="notes") renderNotes();
+  else if(view==="tasks") renderTasks();
+  else renderSubjects();
+}
+
+function renderDash(){
+  var pending = state.tasks.filter(function(t){return t.status==="pending"});
+  var done = state.tasks.filter(function(t){return t.status==="done"});
+  var pinned = state.notes.filter(function(n){return n.pinned});
+  var rows = pending.slice().sort(function(a,b){return (a.due||"9999")<(b.due||"9999")?-1:1}).slice(0,6).map(function(t){
+    return '<div class="row-item"><i class="fa-regular fa-calendar muted"></i><span>'+esc(t.title)+'</span><small>'+(t.due||"—")+'</small></div>';
+  }).join("");
+  var noteRows = (pinned.length?pinned:state.notes).map(function(n){
+    var s=subj(n.subjectId);
+    return '<div class="row-item"><span class="dot" style="background:'+(s?s.color:"#999")+'"></span><span>'+esc(n.title)+'</span><small>'+(n.pinned?'<i class="fa-solid fa-thumbtack"></i>':"")+'</small></div>';
+  }).join("") || '<p class="muted">No notes yet.</p>';
+  main.innerHTML =
+    '<div class="page-head"><div><h1>Hi, student <i class="fa-solid fa-hand-sparkles" style="color:#f59e0b"></i></h1><p class="muted">Your study overview (demo data).</p></div>'+
+    '<button class="btn btn-primary" onclick="setView(\'notes\')"><i class="fa-solid fa-plus"></i> New note</button></div>'+
+    '<div class="kpis">'+
+      kpi("fa-book",state.notes.length,"Notes")+kpi("fa-layer-group",state.subjects.length,"Subjects")+
+      kpi("fa-hourglass-half",pending.length,"Pending tasks")+kpi("fa-circle-check",done.length,"Completed")+
+    '</div>'+
+    '<div class="grid2">'+
+      '<div class="panel"><div class="panel-head"><h2><i class="fa-solid fa-calendar-day"></i> Upcoming</h2></div>'+(rows||'<p class="muted">Nothing due. Enjoy the calm!</p>')+'</div>'+
+      '<div class="panel"><div class="panel-head"><h2><i class="fa-solid fa-thumbtack"></i> Pinned &amp; notes</h2></div>'+noteRows+'</div>'+
+    '</div>';
+}
+function kpi(icon,val,label){ return '<div class="kpi"><i class="fa-solid '+icon+'"></i><div><strong>'+val+'</strong><span>'+label+'</span></div></div>'; }
+
+var noteFilter = "";
+function renderNotes(){
+  var list = state.notes.filter(function(n){
+    return !noteFilter || (n.title+" "+n.content+" "+(n.tags||[]).join(" ")).toLowerCase().indexOf(noteFilter)>-1;
+  });
+  var cards = list.map(function(n){
+    var s=subj(n.subjectId);
+    return '<article class="note-card"><header><span class="dot" style="background:'+(s?s.color:"#999")+'"></span>'+esc(s?s.name:"Unsorted")+
+      (n.pinned?'<i class="fa-solid fa-thumbtack" style="margin-left:auto;color:#f59e0b"></i>':'')+'</header>'+
+      '<h3>'+esc(n.title)+'</h3><p>'+esc(n.content.slice(0,140))+'</p>'+
+      '<div class="tags">'+(n.tags||[]).map(function(t){return '<span class="tag">#'+esc(t)+'</span>'}).join("")+'</div>'+
+      '<footer><small>NoteNest demo</small><div>'+
+        '<form class="inline" onsubmit="return pinNote('+n.id+')"><button class="btn-icon" aria-label="Pin"><i class="fa-solid fa-thumbtack"></i></button></form>'+
+        '<form class="inline" onsubmit="return delNote('+n.id+')"><button class="btn-icon danger" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></form>'+
+      '</div></footer></article>';
+  }).join("");
+  main.innerHTML =
+    '<div class="page-head"><div><h1>Notes</h1><p class="muted">'+list.length+' note'+(list.length!==1?"s":"")+'</p></div></div>'+
+    '<div class="panel"><form class="add-form" onsubmit="return addNote(event)">'+
+      '<input type="text" id="nTitle" placeholder="Note title" required aria-label="Title">'+
+      '<select id="nSubject" aria-label="Subject">'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("")+'<option value="">Unsorted</option></select>'+
+      '<input type="text" id="nTags" placeholder="tags, comma, separated" aria-label="Tags">'+
+      '<input type="text" id="nContent" placeholder="Content…" aria-label="Content">'+
+      '<button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus"></i> Add</button></form></div>'+
+    '<div class="add-form" style="margin-bottom:1rem"><input type="search" placeholder="Search notes…" value="'+esc(noteFilter)+'" oninput="noteFilter=this.value.toLowerCase();renderNotes()" aria-label="Search" style="flex:1"></div>'+
+    (cards || '<div class="empty"><i class="fa-solid fa-book-open"></i>No notes found. Add one above.</div>');
+  return false;
+}
+function addNote(e){
+  e.preventDefault();
+  var t=document.getElementById("nTitle").value.trim();
+  if(!t) return false;
+  state.notes.unshift({id:nextId(state.notes),subjectId:+document.getElementById("nSubject").value||null,title:t,
+    content:document.getElementById("nContent").value,tags:document.getElementById("nTags").value.split(",").map(function(s){return s.trim()}).filter(Boolean),pinned:false});
+  save(); toast("Note added"); renderNotes(); return false;
+}
+function delNote(id){ if(confirm("Delete this note?")){ state.notes=state.notes.filter(function(n){return n.id!==id}); save(); toast("Note deleted"); renderNotes(); } return false; }
+function pinNote(id){ var n=state.notes.find(function(x){return x.id===id}); n.pinned=!n.pinned; save(); renderNotes(); return false; }
+
+var taskShow="pending";
+function renderTasks(){
+  var prio={high:0,medium:1,low:2};
+  var list=state.tasks.filter(function(t){return t.status===taskShow}).sort(function(a,b){return (a.due||"9999")<(b.due||"9999")?-1:prio[a.priority]-prio[b.priority]});
+  var rows=list.map(function(t){
+    var s=subj(t.subjectId);
+    return '<div class="row-item"><form class="inline" onsubmit="return toggleTask('+t.id+')"><button class="btn-icon" aria-label="Toggle"><i class="fa-'+(t.status==="done"?"solid fa-circle-check":"regular fa-circle")+'" style="color:'+(t.status==="done"?"#16a34a":"#6b7280")+'"></i></button></form>'+
+      '<span style="'+(t.status==="done"?"text-decoration:line-through;color:var(--muted)":"")+'">'+esc(t.title)+
+      '<div class="tags" style="margin-top:.3rem">'+
+        (t.kind==="assignment"?'<span class="tag" style="background:rgba(13,148,136,.1);color:#0d9488">Assignment</span>':"")+
+        (s?'<span class="tag"><span class="dot" style="background:'+s.color+';margin-right:.3rem"></span>'+esc(s.name)+'</span>':"")+
+        '<span class="tag">'+t.priority+' priority</span>'+(t.due?'<span class="tag">'+t.due+'</span>':"")+
+      '</div></span>'+
+      '<form class="inline" onsubmit="return delTask('+t.id+')"><button class="btn-icon danger" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></form></div>';
+  }).join("");
+  main.innerHTML =
+    '<div class="page-head"><div><h1>Tasks &amp; Assignments</h1><p class="muted">'+list.length+' in this view</p></div></div>'+
+    '<div class="panel"><form class="add-form" onsubmit="return addTask(event)">'+
+      '<input type="text" id="tTitle" placeholder="What needs doing?" required aria-label="Task title">'+
+      '<select id="tKind" aria-label="Type"><option value="task">Task</option><option value="assignment">Assignment</option></select>'+
+      '<select id="tSubject" aria-label="Subject"><option value="">No subject</option>'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("")+'</select>'+
+      '<select id="tPrio" aria-label="Priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>'+
+      '<input type="date" id="tDue" aria-label="Due date">'+
+      '<button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus"></i> Add</button></form></div>'+
+    '<div class="seg"><button class="'+(taskShow==="pending"?"on":"")+'" onclick="taskShow=\'pending\';renderTasks()">Pending</button>'+
+    '<button class="'+(taskShow==="done"?"on":"")+'" onclick="taskShow=\'done\';renderTasks()">Done</button></div>'+
+    '<div class="panel">'+(rows||'<p class="muted">Nothing here.</p>')+'</div>';
+  return false;
+}
+function addTask(e){
+  e.preventDefault();
+  var t=document.getElementById("tTitle").value.trim();
+  if(!t) return false;
+  state.tasks.push({id:nextId(state.tasks),subjectId:+document.getElementById("tSubject").value||null,title:t,
+    kind:document.getElementById("tKind").value,priority:document.getElementById("tPrio").value,status:"pending",
+    due:document.getElementById("tDue").value||null});
+  save(); toast("Task added"); renderTasks(); return false;
+}
+function toggleTask(id){ var t=state.tasks.find(function(x){return x.id===id}); t.status=t.status==="done"?"pending":"done"; save(); renderTasks(); return false; }
+function delTask(id){ if(confirm("Delete this task?")){ state.tasks=state.tasks.filter(function(t){return t.id!==id}); save(); toast("Task deleted"); renderTasks(); } return false; }
+
+function renderSubjects(){
+  var cards=state.subjects.map(function(s){
+    var nc=state.notes.filter(function(n){return n.subjectId===s.id}).length;
+    var tc=state.tasks.filter(function(t){return t.subjectId===s.id}).length;
+    return '<article class="note-card" style="border-top:4px solid '+s.color+'"><h3><span class="dot" style="background:'+s.color+';margin-right:.4rem"></span>'+esc(s.name)+'</h3>'+
+      '<p>'+nc+' notes · '+tc+' tasks</p>'+
+      '<footer><small>Subject</small><form class="inline" onsubmit="return delSubject('+s.id+')"><button class="btn-icon danger" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></form></footer></article>';
+  }).join("");
+  main.innerHTML =
+    '<div class="page-head"><div><h1>Subjects</h1><p class="muted">Colour-code your courses.</p></div></div>'+
+    '<div class="panel"><form class="add-form" onsubmit="return addSubject(event)">'+
+      '<input type="text" id="sName" placeholder="New subject name" required aria-label="Subject name">'+
+      '<input type="color" id="sColor" value="#4f46e5" aria-label="Colour" style="flex:0 0 60px;height:42px;padding:.2rem">'+
+      '<button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus"></i> Add</button></form></div>'+
+    '<div class="note-grid">'+(cards||'<div class="empty"><i class="fa-solid fa-layer-group"></i>No subjects yet.</div>')+'</div>';
+  return false;
+}
+function addSubject(e){
+  e.preventDefault();
+  var n=document.getElementById("sName").value.trim();
+  if(!n) return false;
+  state.subjects.push({id:nextId(state.subjects),name:n,color:document.getElementById("sColor").value});
+  save(); toast("Subject added"); renderSubjects(); return false;
+}
+function delSubject(id){ if(confirm("Delete subject? Notes keep existing but become unsorted.")){ state.subjects=state.subjects.filter(function(s){return s.id!==id}); state.notes.forEach(function(n){if(n.subjectId===id)n.subjectId=null}); save(); toast("Subject deleted"); renderSubjects(); } return false; }
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set active = "subjects" %}
+{% block title %}Subjects{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Subjects</h1>
+    <p class="muted">Colour-code your courses.</p>
+  </div>
+</div>
+
+<div class="panel add-panel">
+  <form method="post" action="{{ url_for('subjects.new_subject') }}" class="add-form">
+    <input class="form-control" name="name" required maxlength="100" placeholder="New subject name, e.g. Mathematics" aria-label="Subject name">
+    <div class="color-pick" role="radiogroup" aria-label="Colour">
+      {% for c in colors %}
+      <label><input type="radio" name="color" value="{{ c }}" {{ 'checked' if loop.first }}><span style="background:{{ c }}"></span></label>
+      {% endfor %}
+    </div>
+    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus"></i> Add</button>
+  </form>
+</div>
+
+{% if subjects %}
+<div class="subject-grid">
+  {% for s in subjects %}
+  <article class="subject-card" style="border-top-color:{{ s.color }}">
+    <h3><span class="dot" style="background:{{ s.color }}"></span> {{ s.name }}</h3>
+    <p class="muted">{{ counts[s.id].notes }} note{{ 's' if counts[s.id].notes != 1 }} · {{ counts[s.id].tasks }} task{{ 's' if counts[s.id].tasks != 1 }}</p>
+    <div class="subject-actions">
+      <a class="btn btn-outline btn-sm" href="{{ url_for('notes.list_notes', subject=s.id) }}"><i class="fa-solid fa-book"></i> Notes</a>
+      <button class="btn btn-ghost btn-sm" data-bs-toggle="collapse" data-bs-target="#edit-{{ s.id }}"><i class="fa-solid fa-pen"></i> Edit</button>
+      <form method="post" action="{{ url_for('subjects.delete_subject', subject_id=s.id) }}" data-confirm="Delete '{{ s.name }}' and its notes?">
+        <button class="btn btn-ghost btn-sm danger" aria-label="Delete subject"><i class="fa-solid fa-trash"></i></button>
+      </form>
+    </div>
+    <div class="collapse mt-2" id="edit-{{ s.id }}">
+      <form method="post" action="{{ url_for('subjects.edit_subject', subject_id=s.id) }}" class="edit-form">
+        <input class="form-control form-control-sm" name="name" value="{{ s.name }}" required aria-label="Subject name">
+        <div class="color-pick small" role="radiogroup" aria-label="Colour">
+          {% for c in colors %}
+          <label><input type="radio" name="color" value="{{ c }}" {{ 'checked' if s.color == c }}><span style="background:{{ c }}"></span></label>
+          {% endfor %}
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit">Save</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="fa-solid fa-layer-group"></i>
+  <h2>No subjects yet</h2>
+  <p>Add your courses above to organise notes and tasks.</p>
+</div>
+{% endif %}
+{% endblock %}
