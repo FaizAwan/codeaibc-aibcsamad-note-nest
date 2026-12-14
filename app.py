@@ -28,7 +28,7 @@ def create_app():
             db.session.add(demo)
             db.session.commit()
 
-    from blueprints.auth import auth_bp
+    from blueprints.auth import auth_bp, current_user
     from blueprints.main import main_bp
     from blueprints.notes import notes_bp
     from blueprints.subjects import subjects_bp
@@ -42,15 +42,20 @@ def create_app():
     app.register_blueprint(tasks_bp, url_prefix="/tasks")
     app.register_blueprint(progress_bp, url_prefix="/progress")
 
+    @app.context_processor
+    def inject_user():
+        """Make the logged-in user available in every template (sidebar, etc.)."""
+        try:
+            return {"user": current_user()}
+        except Exception:
+            return {"user": None}
+
     @app.route("/")
     def index():
-        if "uid" in session_safe():
+        from flask import session
+        if "uid" in session:
             return redirect(url_for("main.dashboard"))
         return render_template("landing.html")
-
-    def session_safe():
-        from flask import session
-        return session
 
     @app.errorhandler(404)
     def not_found(e):

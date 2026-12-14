@@ -42,7 +42,8 @@ def overview():
     }
     return render_template("progress.html", subjects=subjects, days=days,
                            per_day=per_day, per_subject=per_subject,
-                           max_subject=max_subject, recent=recent, stats=stats)
+                           max_subject=max_subject, recent=recent, stats=stats,
+                           today=today)
 
 
 @progress_bp.route("/log", methods=["POST"])
